@@ -23,15 +23,22 @@ def cleanup_dict(results_dict, cleanup_keys, key_desc, value_desc):
         cleanup_key = cleanup_keys[0]
         cleanup_keys.remove(cleanup_keys[0])
         if isinstance(results_dict.get(cleanup_key), dict):
-            results_dict[cleanup_key] = cleanup_dict(results_dict[cleanup_key], list(cleanup_keys), key_desc, value_desc)
+            results_dict[cleanup_key] = cleanup_dict(
+                results_dict[cleanup_key], list(cleanup_keys), key_desc, value_desc
+            )
         elif isinstance(results_dict.get(cleanup_key), list):
             for idx, item in enumerate(results_dict.get(cleanup_key)):
-                results_dict[cleanup_key][idx] = cleanup_dict(item, list(cleanup_keys), key_desc, value_desc)
+                results_dict[cleanup_key][idx] = cleanup_dict(
+                    item, list(cleanup_keys), key_desc, value_desc
+                )
         else:
             return results_dict
     else:
         if isinstance(results_dict, dict):
-            return [{key_desc: key_field, value_desc: value_field} for key_field, value_field in results_dict.items()]
+            return [
+                {key_desc: key_field, value_desc: value_field}
+                for key_field, value_field in results_dict.items()
+            ]
         elif isinstance(results_dict, list):
             return [{value_desc: value_field} for value_field in results_dict]
         else:
@@ -67,7 +74,14 @@ def test_valid_url_reputation():
 
     summary = {
         "score": (url_report_results["xforce_url_report"]["result"]["score"]),
-        "category": ",".join([cat for cat in (url_report_results["xforce_url_report"]["result"]["categoryDescriptions"])]),
+        "category": ",".join(
+            [
+                cat
+                for cat in (
+                    url_report_results["xforce_url_report"]["result"]["categoryDescriptions"]
+                )
+            ]
+        ),
         "malware_observed": url_report_results["xforce_url_malware"].get("count", 0),
         "malware_in_last_90": 0
         if "error" in url_report_results["xforce_url_malware"]
@@ -82,15 +96,31 @@ def test_valid_url_reputation():
     }
     print(f"summary: {summary}")
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_report", "result", "categoryDescriptions"], "category", "description")
+    url_report_results = cleanup_dict(
+        url_report_results,
+        ["xforce_url_report", "result", "categoryDescriptions"],
+        "category",
+        "description",
+    )
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_report", "result", "cats"], "category", "is_cat")
+    url_report_results = cleanup_dict(
+        url_report_results, ["xforce_url_report", "result", "cats"], "category", "is_cat"
+    )
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_report", "associated", "cats"], "category", "is_cat")
+    url_report_results = cleanup_dict(
+        url_report_results, ["xforce_url_report", "associated", "cats"], "category", "is_cat"
+    )
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_report", "associated", "categoryDescriptions"], "category", "description")
+    url_report_results = cleanup_dict(
+        url_report_results,
+        ["xforce_url_report", "associated", "categoryDescriptions"],
+        "category",
+        "description",
+    )
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_malware", "malware", "family"], None, "name")
+    url_report_results = cleanup_dict(
+        url_report_results, ["xforce_url_malware", "malware", "family"], None, "name"
+    )
 
     url_report_results = cleanup_dict(url_report_results, ["xforce_dns", "A"], None, "record")
 
@@ -134,7 +164,14 @@ def test_invalid_url_reputation():
 
     summary = {
         "score": (url_report_results["xforce_url_report"]["result"]["score"]),
-        "category": ",".join([cat for cat in (url_report_results["xforce_url_report"]["result"]["categoryDescriptions"])]),
+        "category": ",".join(
+            [
+                cat
+                for cat in (
+                    url_report_results["xforce_url_report"]["result"]["categoryDescriptions"]
+                )
+            ]
+        ),
         "malware_observed": url_report_results["xforce_url_malware"].get("count", 0),
         "malware_in_last_90": 0
         if "error" in url_report_results["xforce_url_malware"]
@@ -149,15 +186,31 @@ def test_invalid_url_reputation():
     }
     print(f"summary: {summary}")
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_report", "result", "categoryDescriptions"], "category", "description")
+    url_report_results = cleanup_dict(
+        url_report_results,
+        ["xforce_url_report", "result", "categoryDescriptions"],
+        "category",
+        "description",
+    )
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_report", "result", "cats"], "category", "is_cat")
+    url_report_results = cleanup_dict(
+        url_report_results, ["xforce_url_report", "result", "cats"], "category", "is_cat"
+    )
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_report", "associated", "cats"], "category", "is_cat")
+    url_report_results = cleanup_dict(
+        url_report_results, ["xforce_url_report", "associated", "cats"], "category", "is_cat"
+    )
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_report", "associated", "categoryDescriptions"], "category", "description")
+    url_report_results = cleanup_dict(
+        url_report_results,
+        ["xforce_url_report", "associated", "categoryDescriptions"],
+        "category",
+        "description",
+    )
 
-    url_report_results = cleanup_dict(url_report_results, ["xforce_url_malware", "malware", "family"], None, "name")
+    url_report_results = cleanup_dict(
+        url_report_results, ["xforce_url_malware", "malware", "family"], None, "name"
+    )
 
     url_report_results = cleanup_dict(url_report_results, ["xforce_dns", "A"], None, "record")
 

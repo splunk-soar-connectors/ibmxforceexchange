@@ -21,15 +21,22 @@ def _cleanup_dict(results_dict, cleanup_keys, key_desc, value_desc):
         cleanup_key = cleanup_keys[0]
         cleanup_keys.remove(cleanup_keys[0])
         if isinstance(results_dict.get(cleanup_key), dict):
-            results_dict[cleanup_key] = _cleanup_dict(results_dict[cleanup_key], list(cleanup_keys), key_desc, value_desc)
+            results_dict[cleanup_key] = _cleanup_dict(
+                results_dict[cleanup_key], list(cleanup_keys), key_desc, value_desc
+            )
         elif isinstance(results_dict.get(cleanup_key), list):
             for idx, item in enumerate(results_dict.get(cleanup_key)):
-                results_dict[cleanup_key][idx] = _cleanup_dict(item, list(cleanup_keys), key_desc, value_desc)
+                results_dict[cleanup_key][idx] = _cleanup_dict(
+                    item, list(cleanup_keys), key_desc, value_desc
+                )
         else:
             return results_dict
     else:
         if isinstance(results_dict, dict):
-            return [{key_desc: key_field, value_desc: value_field} for key_field, value_field in results_dict.items()]
+            return [
+                {key_desc: key_field, value_desc: value_field}
+                for key_field, value_field in results_dict.items()
+            ]
         elif isinstance(results_dict, list):
             return [{value_desc: value_field} for value_field in results_dict]
         else:
@@ -47,20 +54,36 @@ def test_valid_file_hash():
     email_subject_count = 0
 
     try:
-        file_report_results = (
-            xf.get_malware_report("25909c9e62b870711309761791c735154b0620b5")  # pragma: allowlist secret
+        file_report_results = xf.get_malware_report(
+            "25909c9e62b870711309761791c735154b0620b5"  # pragma: allowlist secret
         )
     except Exception as err:
         raise err
 
     if "error" not in file_report_results["xforce_malware_report"]:
-        cnc_server_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["CnCServers"].get("rows", []))
+        cnc_server_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"]["CnCServers"].get(
+                "rows", []
+            )
+        )
 
-        email_source_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["emails"].get("rows", []))
+        email_source_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"]["emails"].get(
+                "rows", []
+            )
+        )
 
-        download_source_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["downloadServers"].get("rows", []))
+        download_source_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"][
+                "downloadServers"
+            ].get("rows", [])
+        )
 
-        email_subject_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["subjects"].get("rows", []))
+        email_subject_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"]["subjects"].get(
+                "rows", []
+            )
+        )
 
     print(file_report_results)
 
@@ -70,7 +93,9 @@ def test_valid_file_hash():
         return True
 
     summary = {
-        "risk": (file_report_results["xforce_malware_report"].get("malware") or {"risk": "Unknown"}).get("risk", "Unknown"),
+        "risk": (
+            file_report_results["xforce_malware_report"].get("malware") or {"risk": "Unknown"}
+        ).get("risk", "Unknown"),
         "cnc_servers": cnc_server_count,
         "email_sources": email_source_count,
         "email_subjects": email_subject_count,
@@ -88,7 +113,10 @@ def test_valid_file_hash():
             + [
                 family + "(" + str(family_dict.get("count", 0)) + ")"
                 for family, family_dict in (
-                    file_report_results["xforce_malware_report"].get("malware", {"familyMembers": None}).get("familyMembers", {}).items()
+                    file_report_results["xforce_malware_report"]
+                    .get("malware", {"familyMembers": None})
+                    .get("familyMembers", {})
+                    .items()
                 )
             ]
         ),
@@ -96,17 +124,29 @@ def test_valid_file_hash():
 
     print(summary)
 
-    file_report_results = _cleanup_dict(file_report_results, ["xforce_malware_report", "malware", "family"], None, "name")
-
-    file_report_results = _cleanup_dict(file_report_results, ["xforce_malware_report", "malware", "origins", "external", "family"], None, "name")
+    file_report_results = _cleanup_dict(
+        file_report_results, ["xforce_malware_report", "malware", "family"], None, "name"
+    )
 
     file_report_results = _cleanup_dict(
-        file_report_results, ["xforce_malware_report", "malware", "origins", "subjects", "rows", "ips"], None, "ip"
+        file_report_results,
+        ["xforce_malware_report", "malware", "origins", "external", "family"],
+        None,
+        "name",
+    )
+
+    file_report_results = _cleanup_dict(
+        file_report_results,
+        ["xforce_malware_report", "malware", "origins", "subjects", "rows", "ips"],
+        None,
+        "ip",
     )
 
     (file_report_results["xforce_malware_report"]["malware"]["familyMembers"]) = [
         {"name": key_field, "count": value_field["count"]}
-        for key_field, value_field in (file_report_results["xforce_malware_report"]["malware"]["familyMembers"].items())
+        for key_field, value_field in (
+            file_report_results["xforce_malware_report"]["malware"]["familyMembers"].items()
+        )
     ]
 
     assert True
@@ -122,8 +162,8 @@ def test_invalid_file_hash():
     email_subject_count = 0
 
     try:
-        file_report_results = (
-            xf.get_malware_report("5e486f0f008b4fd4048767c41a16cb4776f5699c")  # pragma: allowlist secret
+        file_report_results = xf.get_malware_report(
+            "5e486f0f008b4fd4048767c41a16cb4776f5699c"  # pragma: allowlist secret
         )
     except Exception as err:
         raise err
@@ -136,16 +176,34 @@ def test_invalid_file_hash():
         assert True
         return True
 
-    cnc_server_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["CnCServers"].get("rows", []))
+    cnc_server_count = len(
+        file_report_results["xforce_malware_report"]["malware"]["origins"]["CnCServers"].get(
+            "rows", []
+        )
+    )
 
-    email_source_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["emails"].get("rows", []))
+    email_source_count = len(
+        file_report_results["xforce_malware_report"]["malware"]["origins"]["emails"].get("rows", [])
+    )
 
-    download_source_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["downloadServers"].get("rows", []))
+    download_source_count = len(
+        file_report_results["xforce_malware_report"]["malware"]["origins"]["downloadServers"].get(
+            "rows", []
+        )
+    )
 
-    email_subject_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["subjects"].get("rows", []))
+    email_subject_count = len(
+        file_report_results["xforce_malware_report"]["malware"]["origins"]["subjects"].get(
+            "rows", []
+        )
+    )
 
     summary = {
-        "risk": (file_report_results["xforce_malware_report"].get("malware", {"risk": "Unknown"}).get("risk", "Uknown")),
+        "risk": (
+            file_report_results["xforce_malware_report"]
+            .get("malware", {"risk": "Unknown"})
+            .get("risk", "Uknown")
+        ),
         "cnc_servers": cnc_server_count,
         "email_sources": email_source_count,
         "email_subjects": email_subject_count,
@@ -163,7 +221,10 @@ def test_invalid_file_hash():
             + [
                 family + "(" + str(family_dict.get("count", 0)) + ")"
                 for family, family_dict in (
-                    file_report_results["xforce_malware_report"].get("malware", {"familyMembers": None}).get("familyMembers", {}).items()
+                    file_report_results["xforce_malware_report"]
+                    .get("malware", {"familyMembers": None})
+                    .get("familyMembers", {})
+                    .items()
                 )
             ]
         ),

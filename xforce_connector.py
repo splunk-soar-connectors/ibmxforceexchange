@@ -63,7 +63,12 @@ class XforceConnector(BaseConnector):
 
     def _initialize_xforce(self):
         config = self.get_config()
-        xf = xforce(config.get("api-key"), config.get("api-password"), base_url=config.get("base_url"), verify_cert=config.get(""))
+        xf = xforce(
+            config.get("api-key"),
+            config.get("api-password"),
+            base_url=config.get("base_url"),
+            verify_cert=config.get(""),
+        )
         return xf
 
     def _cleanup_dict(self, results_dict, cleanup_keys, key_desc, value_desc):
@@ -71,15 +76,22 @@ class XforceConnector(BaseConnector):
             cleanup_key = cleanup_keys[0]
             cleanup_keys.remove(cleanup_keys[0])
             if isinstance(results_dict.get(cleanup_key), dict):
-                results_dict[cleanup_key] = self._cleanup_dict(results_dict[cleanup_key], list(cleanup_keys), key_desc, value_desc)
+                results_dict[cleanup_key] = self._cleanup_dict(
+                    results_dict[cleanup_key], list(cleanup_keys), key_desc, value_desc
+                )
             elif isinstance(results_dict.get(cleanup_key), list):
                 for idx, item in enumerate(results_dict.get(cleanup_key)):
-                    results_dict[cleanup_key][idx] = self._cleanup_dict(item, list(cleanup_keys), key_desc, value_desc)
+                    results_dict[cleanup_key][idx] = self._cleanup_dict(
+                        item, list(cleanup_keys), key_desc, value_desc
+                    )
             else:
                 return results_dict
         else:
             if isinstance(results_dict, dict):
-                return [{key_desc: key_field, value_desc: value_field} for key_field, value_field in results_dict.items()]
+                return [
+                    {key_desc: key_field, value_desc: value_field}
+                    for key_field, value_field in results_dict.items()
+                ]
             elif isinstance(results_dict, list):
                 return [{value_desc: value_field} for value_field in results_dict]
             else:
@@ -108,7 +120,9 @@ class XforceConnector(BaseConnector):
         else:
             if "xforce_dns" not in dns_report:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Error connecting to IBM X_Force. Details: Unexpected data in X_Force DNS report _ " + str(dns_report)
+                    phantom.APP_ERROR,
+                    "Error connecting to IBM X_Force. Details: Unexpected data in X_Force DNS report _ "
+                    + str(dns_report),
                 )
 
             self.save_progress("Test connectivity passed")
@@ -130,9 +144,15 @@ class XforceConnector(BaseConnector):
             )
 
         try:
-            registrant = [contact for contact in whois_results["xforce_whois"]["contact"] if contact["type"] == "registrant"] or [{}]
+            registrant = [
+                contact
+                for contact in whois_results["xforce_whois"]["contact"]
+                if contact["type"] == "registrant"
+            ] or [{}]
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Action failed. Please check value of input/asset.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Action failed. Please check value of input/asset."
+            )
 
         summary = {
             "registrar_name": whois_results["xforce_whois"].get("registrarName"),
@@ -213,9 +233,13 @@ class XforceConnector(BaseConnector):
             "country": (ip_report_results["xforce_ip_report"]["geo"]["country"]),
             "earliest_entry": (ip_report_results["xforce_ip_report"]["history"][0]["created"]),
             "latest_entry": (
-                ip_report_results["xforce_ip_report"]["history"][len(ip_report_results["xforce_ip_report"]["history"]) - 1]["created"]
+                ip_report_results["xforce_ip_report"]["history"][
+                    len(ip_report_results["xforce_ip_report"]["history"]) - 1
+                ]["created"]
             ),
-            "subnets": ",".join([subnet["subnet"] for subnet in (ip_report_results["xforce_ip_report"]["subnets"])]),
+            "subnets": ",".join(
+                [subnet["subnet"] for subnet in (ip_report_results["xforce_ip_report"]["subnets"])]
+            ),
             "malware_observed": len(ip_report_results["xforce_ip_malware"].get("malware") or []),
             "malware_last_90": 0
             if "error" in ip_report_results["xforce_ip_malware"]
@@ -230,26 +254,49 @@ class XforceConnector(BaseConnector):
         }
 
         ip_report_results = self._cleanup_dict(
-            ip_report_results, ["xforce_ip_report", "history", "categoryDescriptions"], "category", "description"
+            ip_report_results,
+            ["xforce_ip_report", "history", "categoryDescriptions"],
+            "category",
+            "description",
         )
-
-        ip_report_results = self._cleanup_dict(ip_report_results, ["xforce_ip_report", "history", "cats"], "category", "percentage")
-
-        ip_report_results = self._cleanup_dict(ip_report_results, ["xforce_ip_report", "categoryDescriptions"], "category", "description")
-
-        ip_report_results = self._cleanup_dict(ip_report_results, ["xforce_ip_report", "cats"], "category", "percentage")
 
         ip_report_results = self._cleanup_dict(
-            ip_report_results, ["xforce_ip_report", "subnets", "categoryDescriptions"], "category", "description"
+            ip_report_results, ["xforce_ip_report", "history", "cats"], "category", "percentage"
         )
 
-        ip_report_results = self._cleanup_dict(ip_report_results, ["xforce_ip_malware", "malware", "family"], None, "name")
+        ip_report_results = self._cleanup_dict(
+            ip_report_results,
+            ["xforce_ip_report", "categoryDescriptions"],
+            "category",
+            "description",
+        )
 
-        ip_report_results = self._cleanup_dict(ip_report_results, ["xforce_dns", "A"], None, "record")
+        ip_report_results = self._cleanup_dict(
+            ip_report_results, ["xforce_ip_report", "cats"], "category", "percentage"
+        )
 
-        ip_report_results = self._cleanup_dict(ip_report_results, ["xforce_dns", "AAAA"], None, "record")
+        ip_report_results = self._cleanup_dict(
+            ip_report_results,
+            ["xforce_ip_report", "subnets", "categoryDescriptions"],
+            "category",
+            "description",
+        )
 
-        ip_report_results = self._cleanup_dict(ip_report_results, ["xforce_dns", "TXT"], None, "record")
+        ip_report_results = self._cleanup_dict(
+            ip_report_results, ["xforce_ip_malware", "malware", "family"], None, "name"
+        )
+
+        ip_report_results = self._cleanup_dict(
+            ip_report_results, ["xforce_dns", "A"], None, "record"
+        )
+
+        ip_report_results = self._cleanup_dict(
+            ip_report_results, ["xforce_dns", "AAAA"], None, "record"
+        )
+
+        ip_report_results = self._cleanup_dict(
+            ip_report_results, ["xforce_dns", "TXT"], None, "record"
+        )
 
         action_result.update_summary(summary)
         action_result.add_data(ip_report_results)
@@ -320,7 +367,14 @@ class XforceConnector(BaseConnector):
 
         summary = {
             "score": (url_report_results["xforce_url_report"]["result"]["score"]),
-            "category": ",".join([cat for cat in (url_report_results["xforce_url_report"]["result"]["categoryDescriptions"])]),
+            "category": ",".join(
+                [
+                    cat
+                    for cat in (
+                        url_report_results["xforce_url_report"]["result"]["categoryDescriptions"]
+                    )
+                ]
+            ),
             "malware_observed": url_report_results["xforce_url_malware"].get("count", 0),
             "malware_in_last_90": 0
             if "error" in url_report_results["xforce_url_malware"]
@@ -335,24 +389,42 @@ class XforceConnector(BaseConnector):
         }
 
         url_report_results = self._cleanup_dict(
-            url_report_results, ["xforce_url_report", "result", "categoryDescriptions"], "category", "description"
+            url_report_results,
+            ["xforce_url_report", "result", "categoryDescriptions"],
+            "category",
+            "description",
         )
-
-        url_report_results = self._cleanup_dict(url_report_results, ["xforce_url_report", "result", "cats"], "category", "is_cat")
-
-        url_report_results = self._cleanup_dict(url_report_results, ["xforce_url_report", "associated", "cats"], "category", "is_cat")
 
         url_report_results = self._cleanup_dict(
-            url_report_results, ["xforce_url_report", "associated", "categoryDescriptions"], "category", "description"
+            url_report_results, ["xforce_url_report", "result", "cats"], "category", "is_cat"
         )
 
-        url_report_results = self._cleanup_dict(url_report_results, ["xforce_url_malware", "malware", "family"], None, "name")
+        url_report_results = self._cleanup_dict(
+            url_report_results, ["xforce_url_report", "associated", "cats"], "category", "is_cat"
+        )
 
-        url_report_results = self._cleanup_dict(url_report_results, ["xforce_dns", "A"], None, "record")
+        url_report_results = self._cleanup_dict(
+            url_report_results,
+            ["xforce_url_report", "associated", "categoryDescriptions"],
+            "category",
+            "description",
+        )
 
-        url_report_results = self._cleanup_dict(url_report_results, ["xforce_dns", "AAAA"], None, "record")
+        url_report_results = self._cleanup_dict(
+            url_report_results, ["xforce_url_malware", "malware", "family"], None, "name"
+        )
 
-        url_report_results = self._cleanup_dict(url_report_results, ["xforce_dns", "TXT"], None, "record")
+        url_report_results = self._cleanup_dict(
+            url_report_results, ["xforce_dns", "A"], None, "record"
+        )
+
+        url_report_results = self._cleanup_dict(
+            url_report_results, ["xforce_dns", "AAAA"], None, "record"
+        )
+
+        url_report_results = self._cleanup_dict(
+            url_report_results, ["xforce_dns", "TXT"], None, "record"
+        )
 
         action_result.update_summary(summary)
         action_result.add_data(url_report_results)
@@ -380,43 +452,96 @@ class XforceConnector(BaseConnector):
             )
 
         if file_report_results["xforce_malware_report"].get("error") is not None:
-            summary = {"risk": "Unkown", "cnc_servers": 0, "email_sources": 0, "email_subjects": 0, "download_source": 0, "family": "Unknown"}
+            summary = {
+                "risk": "Unkown",
+                "cnc_servers": 0,
+                "email_sources": 0,
+                "email_subjects": 0,
+                "download_source": 0,
+                "family": "Unknown",
+            }
 
             action_result.update_summary(summary)
 
             return action_result.set_status(phantom.APP_SUCCESS, "No data found.")
 
-        cnc_server_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["CnCServers"].get("rows", []))
+        cnc_server_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"]["CnCServers"].get(
+                "rows", []
+            )
+        )
 
-        email_source_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["emails"].get("rows", []))
+        email_source_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"]["emails"].get(
+                "rows", []
+            )
+        )
 
-        download_source_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["downloadServers"].get("rows", []))
+        download_source_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"][
+                "downloadServers"
+            ].get("rows", [])
+        )
 
-        email_subject_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["subjects"].get("rows", []))
+        email_subject_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"]["subjects"].get(
+                "rows", []
+            )
+        )
 
-        cnc_server_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["CnCServers"].get("rows", []))
+        cnc_server_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"]["CnCServers"].get(
+                "rows", []
+            )
+        )
 
-        email_source_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["emails"].get("rows", []))
+        email_source_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"]["emails"].get(
+                "rows", []
+            )
+        )
 
-        download_source_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["downloadServers"].get("rows", []))
+        download_source_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"][
+                "downloadServers"
+            ].get("rows", [])
+        )
 
-        email_subject_count = len(file_report_results["xforce_malware_report"]["malware"]["origins"]["subjects"].get("rows", []))
+        email_subject_count = len(
+            file_report_results["xforce_malware_report"]["malware"]["origins"]["subjects"].get(
+                "rows", []
+            )
+        )
         family_reports = [
             family
             for family in (
-                ((file_report_results["xforce_malware_report"].get("malware") or {"origins": None}).get("origins") or {"family": None}).get(
-                    "family", []
-                )
+                (
+                    (
+                        file_report_results["xforce_malware_report"].get("malware")
+                        or {"origins": None}
+                    ).get("origins")
+                    or {"family": None}
+                ).get("family", [])
             )
         ]
         family_dicts = [
             family + "(" + str(family_dict.get("count", 0)) + ")"
             for family, family_dict in (
-                (file_report_results["xforce_malware_report"].get("malware") or {"familyMembers": None}).get("familyMembers", {}).items()
+                (
+                    file_report_results["xforce_malware_report"].get("malware")
+                    or {"familyMembers": None}
+                )
+                .get("familyMembers", {})
+                .items()
             )
         ]
         summary = {
-            "risk": ((file_report_results["xforce_malware_report"].get("malware") or {"risk": "Unknown"}).get("risk", "Unknown")),
+            "risk": (
+                (
+                    file_report_results["xforce_malware_report"].get("malware")
+                    or {"risk": "Unknown"}
+                ).get("risk", "Unknown")
+            ),
             "cnc_servers": cnc_server_count,
             "email_sources": email_source_count,
             "email_subjects": email_subject_count,
@@ -424,19 +549,29 @@ class XforceConnector(BaseConnector):
             "family": ",".join(family_reports + family_dicts),
         }
 
-        file_report_results = self._cleanup_dict(file_report_results, ["xforce_malware_report", "malware", "family"], None, "name")
-
         file_report_results = self._cleanup_dict(
-            file_report_results, ["xforce_malware_report", "malware", "origins", "external", "family"], None, "name"
+            file_report_results, ["xforce_malware_report", "malware", "family"], None, "name"
         )
 
         file_report_results = self._cleanup_dict(
-            file_report_results, ["xforce_malware_report", "malware", "origins", "subjects", "rows", "ips"], None, "ip"
+            file_report_results,
+            ["xforce_malware_report", "malware", "origins", "external", "family"],
+            None,
+            "name",
+        )
+
+        file_report_results = self._cleanup_dict(
+            file_report_results,
+            ["xforce_malware_report", "malware", "origins", "subjects", "rows", "ips"],
+            None,
+            "ip",
         )
 
         (file_report_results["xforce_malware_report"]["malware"]["familyMembers"]) = [
             {"name": key_field, "count": value_field["count"]}
-            for key_field, value_field in (file_report_results["xforce_malware_report"]["malware"]["familyMembers"].items())
+            for key_field, value_field in (
+                file_report_results["xforce_malware_report"]["malware"]["familyMembers"].items()
+            )
         ]
 
         action_result.update_summary(summary)

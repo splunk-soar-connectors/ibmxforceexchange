@@ -22,7 +22,12 @@ import requests
 class XForceError(Exception):
     """Base Exception raised by this module."""
 
-    def __init__(self, message="There was an ambiguous exception that occurred while using the API.", url=None, details=None):
+    def __init__(
+        self,
+        message="There was an ambiguous exception that occurred while using the API.",
+        url=None,
+        details=None,
+    ):
         super().__init__(f"{message} | URL: {url} | Details: {details}")
 
 
@@ -52,12 +57,18 @@ class XForceApiError(XForceError):
 
 
 class xforce:
-    def __init__(self, api_key, api_password, base_url="https://api.xforce.ibmcloud.com", verify_cert=False):
+    def __init__(
+        self, api_key, api_password, base_url="https://api.xforce.ibmcloud.com", verify_cert=False
+    ):
         self.base_url = base_url
         self.api_key = api_key
         self.api_password = api_password
         self.auth_token = api_key + ":" + api_password
-        self.header = {"Authorization": ("Basic " + base64.b64encode(self.auth_token.encode("utf-8")).decode("utf-8"))}
+        self.header = {
+            "Authorization": (
+                "Basic " + base64.b64encode(self.auth_token.encode("utf-8")).decode("utf-8")
+            )
+        }
         self.verify_cert = verify_cert
 
     @staticmethod

@@ -21,15 +21,22 @@ def _cleanup_dict(results_dict, cleanup_keys, key_desc, value_desc):
         cleanup_key = cleanup_keys[0]
         cleanup_keys.remove(cleanup_keys[0])
         if isinstance(results_dict.get(cleanup_key), dict):
-            results_dict[cleanup_key] = _cleanup_dict(results_dict[cleanup_key], list(cleanup_keys), key_desc, value_desc)
+            results_dict[cleanup_key] = _cleanup_dict(
+                results_dict[cleanup_key], list(cleanup_keys), key_desc, value_desc
+            )
         elif isinstance(results_dict.get(cleanup_key), list):
             for idx, item in enumerate(results_dict.get(cleanup_key)):
-                results_dict[cleanup_key][idx] = _cleanup_dict(item, list(cleanup_keys), key_desc, value_desc)
+                results_dict[cleanup_key][idx] = _cleanup_dict(
+                    item, list(cleanup_keys), key_desc, value_desc
+                )
         else:
             return results_dict
     else:
         if isinstance(results_dict, dict):
-            return [{key_desc: key_field, value_desc: value_field} for key_field, value_field in results_dict.items()]
+            return [
+                {key_desc: key_field, value_desc: value_field}
+                for key_field, value_field in results_dict.items()
+            ]
         elif isinstance(results_dict, list):
             return [{value_desc: value_field} for value_field in results_dict]
         else:
@@ -144,15 +151,31 @@ def test_ip_reputation():
     # }
     # print('summary: %s' % summary)
 
-    ip_report_results = _cleanup_dict(ip_report_results, ["xforce_ip_report", "history", "categoryDescriptions"], "category", "description")
+    ip_report_results = _cleanup_dict(
+        ip_report_results,
+        ["xforce_ip_report", "history", "categoryDescriptions"],
+        "category",
+        "description",
+    )
 
-    ip_report_results = _cleanup_dict(ip_report_results, ["xforce_ip_report", "history", "cats"], "category", "percentage")
+    ip_report_results = _cleanup_dict(
+        ip_report_results, ["xforce_ip_report", "history", "cats"], "category", "percentage"
+    )
 
-    ip_report_results = _cleanup_dict(ip_report_results, ["xforce_ip_report", "categoryDescriptions"], "category", "description")
+    ip_report_results = _cleanup_dict(
+        ip_report_results, ["xforce_ip_report", "categoryDescriptions"], "category", "description"
+    )
 
-    ip_report_results = _cleanup_dict(ip_report_results, ["xforce_ip_report", "subnets", "categoryDescriptions"], "category", "description")
+    ip_report_results = _cleanup_dict(
+        ip_report_results,
+        ["xforce_ip_report", "subnets", "categoryDescriptions"],
+        "category",
+        "description",
+    )
 
-    ip_report_results = _cleanup_dict(ip_report_results, ["xforce_ip_malware", "malware", "family"], None, "name")
+    ip_report_results = _cleanup_dict(
+        ip_report_results, ["xforce_ip_malware", "malware", "family"], None, "name"
+    )
 
     ip_report_results = _cleanup_dict(ip_report_results, ["xforce_dns", "A"], None, "record")
 

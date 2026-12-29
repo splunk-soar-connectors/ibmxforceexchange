@@ -28,7 +28,11 @@ def whois(self, param):
     if "xforce_whois" not in whois_results:
         raise Exception
 
-    registrant = [contact for contact in whois_results["xforce_whois"]["contact"] if contact["type"] == "registrant"] or [{}]
+    registrant = [
+        contact
+        for contact in whois_results["xforce_whois"]["contact"]
+        if contact["type"] == "registrant"
+    ] or [{}]
 
     summary = {
         "registrar_name": whois_results["xforce_whois"].get("registrarName"),
