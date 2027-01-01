@@ -1,4 +1,4 @@
-# File: ip_reputation_test.py
+# This source file is ip_reputation_test.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
@@ -65,91 +65,6 @@ def test_ip_reputation():
         raise err
 
     ip_report_results.update(dns_results)
-
-    # TODO: _100000 is not set anywhere.
-    # summary = {
-    #     'score':
-    #         (
-    #             ip_report_results
-    #             ['xforce_ip_report']
-    #             ['score']
-    #         ),
-    #     'reason':
-    #         (
-    #             ip_report_results
-    #             ['xforce_ip_report']
-    #             ['reasonDescription']
-    #         ),
-    #     'category':
-    #         ', '.join([
-    #             cat + '('
-    #             + str(
-    #                 ip_report_results
-    #                 ['xforce_ip_report']
-    #                 ['cats']
-    #                 [cat]
-    #             )
-    #             + ')'
-    #             for cat
-    #             in (
-    #                 ip_report_results
-    #                 ['xforce_ip_report']
-    #                 ['categoryDescriptions']
-    #             )
-    #         ]),
-    #     'country':
-    #         (
-    #             ip_report_results
-    #             ['xforce_ip_report']
-    #             ['geo']
-    #             ['country']
-    #         ),
-    #     'earliest_entry':
-    #         (
-    #             ip_report_results
-    #             ['xforce_ip_report']
-    #             ['history']
-    #             [0]
-    #             ['created']
-    #         ),
-    #     'latest_entry':
-    #         (
-    #             ip_report_results
-    #             ['xforce_ip_report']
-    #             ['history']
-    #             [
-    #                 len(
-    #                     ip_report_results
-    #                     ['xforce_ip_report']
-    #                     ['history']
-    #                 ) - 1
-    #                 ]
-    #             ['created']
-    #         ),
-    #     'subnets':
-    #         ','.join([
-    #             subnet['subnet'] for subnet in (
-    #                 ip_report_results
-    #                 ['xforce_ip_report']
-    #                 ['subnets']
-    #             )
-    #         ]),
-    #     'malware_observed':
-    #         len(
-    #             ip_report_results['xforce_ip_malware'].get('malware')
-    #             or []
-    #         ),
-    #     'malware_last_90':
-    #         0 if 'error' in ip_report_results['xforce_ip_malware']
-    #         else
-    #         len([
-    #             malware for malware in ip_report_results['xforce_ip_malware']['malware'] if
-    #             (datetime.date.today() - datetime.timedelta(days=_100000)) <= datetime.datetime.strptime(
-    #                 malware['lastseen'], '%Y-%m-%dT%H:%M:%SZ').date()
-    #         ])
-    #
-    # }
-    # print('summary: %s' % summary)
 
     ip_report_results = _cleanup_dict(
         ip_report_results,

@@ -1,4 +1,4 @@
-# File: test_file_rep.py
+# This source file is test_file_rep.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
@@ -231,87 +231,6 @@ def test_invalid_file_hash():
     }
 
     print(summary)
-
-    # TODO: _massage_list_data is not set anywhere.
-    # if 'malware' in file_report_results['xforce_malware_report']:
-    #     file_report_results['xforce_malware_report']['malware']['family'] = (
-    #         _massage_list_data(
-    #             'name',
-    #             (
-    #                 file_report_results
-    #                 ['xforce_malware_report']
-    #                 ['malware']
-    #                 ['family']
-    #             )
-    #         )
-    #     )
-    #
-    #     if 'origins' in (
-    #         file_report_results
-    #         ['xforce_malware_report']
-    #         ['malware']
-    #     ):
-    #
-    #         if 'external' in (
-    #             file_report_results
-    #             ['xforce_malware_report']
-    #             ['malware']
-    #             ['origins']
-    #         ):
-    #             (
-    #                 file_report_results
-    #                 ['xforce_malware_report']
-    #                 ['malware']
-    #                 ['origins']
-    #                 ['external']
-    #                 ['family']
-    #             ) = _massage_list_data(
-    #                 'name',
-    #                 file_report_results
-    #                 ['xforce_malware_report']
-    #                 ['malware']
-    #                 ['origins']
-    #                 ['external']
-    #                 ['family']
-    #             )
-    #
-    #     if 'subjects' in (
-    #         file_report_results
-    #         ['xforce_malware_report']
-    #         ['malware']
-    #         ['origins']
-    #     ):
-    #         for row in (
-    #             file_report_results
-    #             ['xforce_malware_report']
-    #             ['malware']
-    #             ['origins']
-    #             ['subjects']
-    #             .get('rows', [])
-    #         ):
-    #             row['ips'] = _massage_list_data(
-    #                 'ip',
-    #                 row['ips']
-    #             )
-    #
-    #     (
-    #         file_report_results
-    #         ['xforce_malware_report']
-    #         ['malware']
-    #         ['familyMembers']
-    #     ) = [
-    #         {
-    #             'name': key_field,
-    #             'count': value_field['count']
-    #         }
-    #         for key_field, value_field in (
-    #             file_report_results
-    #             ['xforce_malware_report']
-    #             ['malware']
-    #             ['familyMembers']
-    #             .items()
-    #         )
-    #     ]
 
     print(file_report_results)
 

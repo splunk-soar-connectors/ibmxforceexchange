@@ -1,4 +1,4 @@
-# File: xforce_connector.py
+# This source file is xforce_connector.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
@@ -582,11 +582,7 @@ class XforceConnector(BaseConnector):
 
 if __name__ == "__main__":
     import json
-
-    # import pudb
     from traceback import format_exc
-
-    # pudb.set_trace()
 
     if len(sys.argv) < 2:
         print("No test json specified as input")

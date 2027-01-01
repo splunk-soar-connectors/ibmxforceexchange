@@ -1,4 +1,4 @@
-# File: xforce.py
+# This source file is xforce.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

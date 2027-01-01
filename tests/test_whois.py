@@ -1,4 +1,4 @@
-# File: test_whois.py
+# This source file is test_whois.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
