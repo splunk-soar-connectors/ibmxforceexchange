@@ -600,7 +600,7 @@ if __name__ == "__main__":
         connector.print_progress_message = True
         try:
             ret_val = connector._handle_action(json.dumps(in_json), None)
-        except:
+        except BaseException:
             print(format_exc())
         print(json.dumps(json.loads(ret_val), indent=4))
 
